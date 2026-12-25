@@ -2,6 +2,7 @@
 
 import numpy as np
 import pytest
+from scipy.optimize import linprog
 
 import ms_constants as C
 import ms_evaluation as E
@@ -69,6 +70,65 @@ def test_second_best_refuses_trade_where_the_gain_is_small():
     assert (lost * d).sum() / lost.sum() == pytest.approx(11.7, abs=0.05) and (w * eff * d).sum() / (w * eff).sum() == pytest.approx(35.4, abs=0.05)
     assert np.all(np.diff(x @ a.q) >= -1e-8) and np.all(np.diff(a.p @ x) <= 1e-8)                # Handelswahrscheinlichkeit steigt im Wert, fällt in den Kosten
     assert (x * (~eff) * w).sum() < 1e-9                                                           # nie Handel bei Wert <= Kosten
+
+
+def smallest_subsidy(a):
+    """Kleinster Zuschuss S für effizienten Handel, der ehrlich (BIC) und freiwillig (interim) ist: eigenes LP über die Zahlungen, unabhängig von ms_mechanisms.second_best."""
+    v, p, c, q = a.v, a.p, a.c, a.q
+    K, L = len(v), len(c)
+    x = M.efficient_trade(v, c)
+    XB, XS = x @ q, p @ x
+    rows, rhs = [], []
+
+    def add(entries, bound):
+        row = np.zeros(K + L + 1)
+        for index, value in entries:
+            row[index] += value
+        rows.append(row)
+        rhs.append(bound)
+
+    for i in range(K):
+        add([(i, 1)], v[i] * XB[i])                                                   # freiwillig
+        for k in range(K):
+            if k != i:
+                add([(i, 1), (k, -1)], v[i] * (XB[i] - XB[k]))                        # ehrlich
+    for j in range(L):
+        add([(K + j, -1)], -c[j] * XS[j])
+        for m in range(L):
+            if m != j:
+                add([(K + m, 1), (K + j, -1)], c[j] * (XS[m] - XS[j]))
+    add([(i, -p[i]) for i in range(K)] + [(K + j, q[j]) for j in range(L)] + [(K + L, -1)], 0.0)
+    cost = np.zeros(K + L + 1)
+    cost[-1] = 1.0
+    res = linprog(cost, A_ub=np.array(rows), b_ub=np.array(rhs), bounds=[(None, None)] * (K + L) + [(0, None)], method="highs")
+    assert res.success
+    return res.fun
+
+
+@pytest.mark.parametrize("name, subsidy, deficit", [("Klassiker: gleiche Bereiche", 10.7, 16.6), ("Wenig Überlappung", 19.0, 61.1), ("Getrennte Bereiche", 0.0, 100.0)])
+def test_smallest_subsidy_on_the_grid(name, subsidy, deficit):
+    a = analyse_preset(name)
+    assert smallest_subsidy(a) == pytest.approx(subsidy, abs=0.05) and -a.budget("vcg") == pytest.approx(deficit, abs=0.05)
+
+
+@pytest.mark.parametrize("low, continuum, fine_grid", [(0, 16.7, 15.1), (60, 25.1, 23.7)])
+def test_smallest_subsidy_in_the_continuous_model(low, continuum, fine_grid):
+    """Myerson/Satterthwaite, Abschnitt 3: Zuschuss = Integral F_c(t) (1 - F_v(t)) dt über die Überlappung; Werte auf [low, low + 100], Kosten auf [0, 100]."""
+    t = low + (np.arange(100000) + 0.5) * (100 - low) / 100000
+    assert np.sum(t / 100 * (1 - (t - low) / 100)) * (100 - low) / 100000 == pytest.approx(continuum, abs=0.05)
+    fine = smallest_subsidy(E.analyse(E.Settings("uniform", (low, low + 100), (0, 100), 64)))
+    assert fine == pytest.approx(fine_grid, abs=0.05) and fine < continuum
+
+
+def test_agv_variant_loads_the_buyer():
+    a = analyse_preset("Klassiker: gleiche Bereiche")
+    m = a.mechs["agv"]
+    assert a.p @ m.buyer_util(a.v, a.q) == pytest.approx(-15.1, abs=0.05) and a.q @ m.seller_util(a.c, a.p) == pytest.approx(31.7, abs=0.05)
+
+
+@pytest.mark.parametrize("k", [4, 5])
+def test_very_coarse_grids_have_no_conflict(k):
+    assert E.analyse(E.Settings("uniform", (0, 100), (0, 100), k)).share("second_best") == pytest.approx(1.0)
 
 
 # --- Experimente --------------------------------------------------------------------------------------------------------------------------------

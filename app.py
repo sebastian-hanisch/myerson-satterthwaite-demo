@@ -1,8 +1,8 @@
-"""Myerson-Satterthwaite - warum zwei Spediteure keinen effizienten, ehrlichen und freiwilligen Slot-Handel bekommen - interaktive Konzept-Demo
+"""Myerson-Satterthwaite - wann ehrlicher Handel nicht ganz effizient sein kann - interaktive Konzept-Demo
 Sebastian Hanisch - Operations Research und Machine Learning
 
 Zehntes und letztes Stück der Linie "Spieltheorie & Mechanism Design" der "Konzepte"-Reihe (Nachfolger von moulin-demo): Ein Spediteur verkauft einem anderen einen freien Laderaum-Slot; beide kennen
-nur ihren eigenen Wert bzw. ihre eigenen Kosten. Kein Mechanismus ist zugleich effizient, ehrlich, freiwillig und ausgeglichen.
+nur ihren eigenen Wert bzw. ihre eigenen Kosten. Bei stetigen, unabhängigen Werten und Kosten mit überschneidenden Bereichen ist kein Mechanismus zugleich effizient, ehrlich, freiwillig und ausgeglichen.
 
 Lauffähig mit: streamlit run app.py
 """
@@ -51,13 +51,13 @@ def _family(k):
     return family_experiment(k=k)
 
 
-st.title("🤝 Myerson-Satterthwaite – warum ehrlicher Handel nie ganz effizient ist")
+st.title("🤝 Myerson-Satterthwaite – wann ehrlicher Handel nicht ganz effizient sein kann")
 st.markdown(
     """
 Ein Spediteur hat auf seiner Tour einen freien Laderaum-**Slot**, ein anderer könnte ihn gebrauchen. Der Verkäufer kennt seine **Kosten** $c$ (was ihn der Slot sonst einbrächte), der Käufer seinen **Wert** $v$ - beide
 nur für sich. Effizient wäre der Handel genau dann, wenn $v > c$. Myerson und Satterthwaite (1983) zeigen: **kein Mechanismus** kann zugleich **effizient**, **ehrlich** (Bayes-Nash), **freiwillig** und
-**ausgeglichen** (kein Zuschuss von außen) sein, sobald Wert und Kosten sich überschneiden können. Die Demo rechnet das exakt - mit einem linearen Programm für das beste erreichbare Verfahren - und zeigt, welche
-Eigenschaft jeder bekannte Mechanismus opfert und wie viel Gewinn der Handel dabei verliert.
+**ausgeglichen** (kein Zuschuss von außen) sein, sobald Wert und Kosten sich überschneiden können (Voraussetzung: beide sind unabhängig und auf einem Intervall mit positiver Dichte verteilt). Die Demo rechnet das auf einem Typengitter - mit einem linearen Programm für das beste erreichbare Verfahren - und zeigt, welche
+Eigenschaften die fünf Mechanismen jeweils opfern und wie viel Gewinn der Handel dabei verliert.
 """
 )
 st.caption(
@@ -72,7 +72,7 @@ with st.expander("So funktioniert der Handel", expanded=True):
 2. **Mechanismus.** Aus den Meldungen bestimmt er, ob gehandelt wird und was der Käufer zahlt und der Verkäufer erhält.
 3. **Vier Wünsche:** **effizient** (handeln, wenn $v > c$), **ehrlich** (keine Meldung lohnt mehr als die wahre), **freiwillig** (jeder Typ steht sich mindestens so gut wie ohne Handel), **ausgeglichen** (der Käufer
    zahlt im Mittel mindestens so viel, wie der Verkäufer erhält).
-4. **Unmöglichkeit.** Überschneiden sich die Bereiche, gibt es keinen Mechanismus mit allen vier. Jeder gibt eine auf: **VCG** den Ausgleich (Defizit), **AGV** die Freiwilligkeit, das **zweitbeste** Verfahren und
+4. **Unmöglichkeit.** Überschneiden sich die Bereiche, gibt es bei stetigen Werten und Kosten keinen Mechanismus mit allen vier (auf einem sehr groben Gitter kann es gehen). Jeder gibt eine auf: **VCG** den Ausgleich (Defizit), **AGV** die Freiwilligkeit, das **zweitbeste** Verfahren und
    der **Festpreis** die Effizienz, der **Mittelpunkt-Preis** die Ehrlichkeit.
 5. **Zweitbestes Verfahren.** Unter allen ehrlichen, freiwilligen, ausgeglichenen Mechanismen liefert das lineare Programm den größten erwarteten Gewinn aus Handel.
         """
@@ -245,8 +245,8 @@ st.markdown(
     """
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
-| **Genau ein Käufer und ein Verkäufer** | In großen Märkten verschwindet der Verlust: McAfee (1992) erreicht mit dem Weglassen des am wenigsten lohnenden Handels dominante Ehrlichkeit, Rustichini/Satterthwaite/Williams (1994) zeigen Konvergenz zur Effizienz. | Doppelte Auktionen |
-| **Werte und Kosten sind unabhängig verteilt** | Die Unmöglichkeit gilt für unabhängige Typen; bei geeignet korrelierten Typen kann sie entfallen. | – |
+| **Genau ein Käufer und ein Verkäufer** | Bei vielen Käufern und Verkäufern wird der Verlust klein: McAfee (1992) ist dominant ehrlich und lässt höchstens den am wenigsten lohnenden von k Handeln weg (mindestens 1 − 1/k des größten Gewinns). Das Budget ist nur schwach ausgeglichen: Ein Überschuss kann beim Betreiber bleiben und zählt in diesem Gewinn mit (nach [Segal-Halevi, Hassidim und Aumann 2016](https://arxiv.org/abs/1607.05139)). | Doppelte Auktionen |
+| **Werte und Kosten sind unabhängig verteilt** | Der Satz setzt unabhängige Typen voraus; über korrelierte Typen sagt er nichts. | – |
 | **Beide kennen die Verteilung des anderen** | Der Mechanismus braucht das gemeinsame Vorwissen; ohne es sind nur dominante Strategien (z. B. Festpreis) verlässlich. | Festpreis (hier) |
 | **Nutzen quasilinear, ein unteilbarer Slot** | Bei teilbaren Gütern oder Budgetgrenzen ändert sich die Lage; hier ist es ein einzelner Slot. | – |
 | **Diskretisierung** | Das Typengitter ist eine Näherung; grobe Gitter zeigen den Konflikt kaum (Experiment oben). Das stetige Ergebnis 9/64 : 1/6 = 84,4 % ist Literatur, hier gemessen wird die Annäherung. | – |
@@ -270,17 +270,24 @@ Handelswahrscheinlichkeit $x_{ij} \in [0,1]$ und erwartete Zahlungen $T^B_i$ (K�
 - **Ausgeglichen:** $\sum_i p_i T^B_i \ge \sum_j q_j T^S_j$.
 - **Zweitbestes Verfahren:** $\max \sum_{ij} p_i q_j x_{ij} (v_i - c_j)$ unter diesen Bedingungen - ein lineares Programm mit $k^2 + 2k$ Variablen.
 
-**Myerson/Satterthwaite (1983).** Überlappen die Träger (es gilt $\underline v < \overline c$ und $\underline c < \overline v$), ist der Maximalwert strikt kleiner als der erstbeste Gewinn $E[(v-c)^+]$. Für Gleichverteilung auf $[0,1]^2$:
+**Myerson/Satterthwaite (1983).** Für stetige, unabhängige Typen mit positiver Dichte gilt: Überlappen die Träger ($\underline v < \overline c$ und $\underline c < \overline v$), ist der Maximalwert strikt kleiner als der erstbeste Gewinn $E[(v-c)^+]$.
+Das Gitter der Demo ist eine Näherung, dort gilt das nicht immer (gleichverteilt, 4 und 5 Typen je Seite: 100 %). Für Gleichverteilung auf $[0,1]^2$:
 erstbest $1/6$, zweitbest $9/64$ (84,4 %; gleich dem linearen Gleichgewicht der doppelten Auktion von Chatterjee/Samuelson 1983).
 
-**VCG.** $x = \mathbb 1[v > c]$; der Käufer zahlt $c$, der Verkäufer erhält $v$: dominant ehrlich und freiwillig, Defizit $v - c$ je Handel, also im Mittel der ganze erstbeste Gewinn.
+**VCG.** $x = \mathbb 1[v > c]$; der Käufer zahlt $c$, der Verkäufer erhält $v$: dominant ehrlich und freiwillig, Defizit $v - c$ je Handel, also im Mittel der ganze erstbeste Gewinn. Ob weniger Zuschuss reicht, hängt an den Bereichen. Im stetigen Modell ist der kleinste nötige Zuschuss für effizienten, ehrlichen und freiwilligen Handel
+$\int F_c(t)\,(1 - F_v(t))\,dt$ über die Überlappung, mit den Verteilungsfunktionen $F_v$, $F_c$ von Wert und Kosten (Myerson/Satterthwaite, Abschnitt 3): bei gleichverteilten Bereichen 0 bis 100 € sind das 16,7 €, so viel wie der ganze Gewinn; bei Werten 60 bis 160 € sind es 25,1 € statt 61,1 €,
+weil sich dort von beiden Seiten eine feste Gebühr von 18 € erheben lässt; bei getrennten Bereichen 0 €. Auf dem Gitter der Demo reicht weniger: bei 16 Typen (lineares Programm) 10,7 €, 19,0 € und 0 €; bei 64 Typen sind es in den ersten beiden Fällen schon 15,1 € und 23,7 €.
 
 **AGV** (d'Aspremont/Gérard-Varet 1979). $x = \mathbb 1[v > c]$; der Käufer zahlt $A_i + \sum_j q_j B_j$, der Verkäufer erhält $B_j + \sum_i p_i A_i$ mit $A_i = E_c[c\,x]$, $B_j = E_v[v\,x]$: Bayes-Nash-ehrlich und ausgeglichen,
-aber der Käufer mit kleinem Wert erwartet einen negativen Nutzen (Gleichverteilung: $v^2/2 - 1/3$ je Einheitsbereich).
+aber der Käufer mit kleinem Wert erwartet einen negativen Nutzen (Gleichverteilung: $v^2/2 - 1/3$ je Einheitsbereich). Wer wie viel verliert, hängt an der Ausgleichszahlung: In dieser Variante ohne feste Pauschale verliert im Klassiker der Käufer
+im Mittel 15,1 €, und der Verkäufer gewinnt 31,7 €, also mehr als den ganzen Gewinn (16,6 €).
 
 **Festpreis.** Handel, wenn $c \le P \le v$; dominant ehrlich, freiwillig, ausgeglichen. Für $[0,1]^2$ ist $P = 1/2$ optimal mit Gewinn $1/8$.
 
 **Mittelpunkt-Preis.** Handel zu $(b + s)/2$, wenn Gebot $b \ge$ Verkäuferforderung $s$: bei ehrlichen Angaben effizient, aber der Käufer bietet gegen einen ehrlichen Verkäufer $b = 2v/3$ (Gleichverteilung).
+
+**Quellen.** Myerson und Satterthwaite (1983), gelesen in der Vorabfassung (Diskussionspapier 469S, Northwestern University); [Hintergrundschrift zum Wirtschaftsnobelpreis 2007](https://www.nobelprize.org/uploads/2018/06/advanced-economicsciences2007.pdf) (AGV, bilateraler Handel, Chatterjee/Samuelson);
+[Segal-Halevi, Hassidim und Aumann 2016](https://arxiv.org/abs/1607.05139) (McAfee).
 
 Implementiert in `ms_mechanisms.py` (Mechanismen, LP), `ms_evaluation.py` (Analyse, Experimente).
         """

@@ -108,7 +108,7 @@ def apply_preset(name):
 
 
 PRESET_HELP = {
-    "Klassiker: gleiche Bereiche": "Wert und Kosten gleichverteilt in 0 bis 100 €, 16 Typen je Seite: erstbester Gewinn 16,6 €, zweitbestes Verfahren 14,8 € (89,2 %), bester Festpreis (46,9 €) 13,2 € (79,4 %). VCG hat ein Defizit von 16,6 € - so viel wie der ganze Gewinn; AGV lässt 13 von 16 Wertetypen mit negativem erwarteten Nutzen zurück.",
+    "Klassiker: gleiche Bereiche": "Wert und Kosten gleichverteilt in 0 bis 100 €, 16 Typen je Seite: erstbester Gewinn 16,6 €, zweitbestes Verfahren 14,8 € (89,2 %), bester Festpreis (46,9 €) 13,2 € (79,4 %). VCG hat ein Defizit von 16,6 € - so viel wie der ganze Gewinn; AGV (ohne feste Pauschale) lässt 13 von 16 Wertetypen mit negativem erwarteten Nutzen zurück.",
     "Wenig Überlappung": "Käufer-Werte 60 bis 160 €, Verkäufer-Kosten 0 bis 100 €: nur noch 40 € Überlappung. Erstbester Gewinn 61,1 €, zweitbestes Verfahren 58,5 € (95,8 %), bester Festpreis (78,1 €) 52,0 € (85,1 %).",
     "Getrennte Bereiche": "Käufer-Werte 100 bis 200 €, Verkäufer-Kosten 0 bis 100 €: Handel ist immer effizient, und alle vier Wünsche sind zugleich erfüllbar - das zweitbeste Verfahren und sogar der Festpreis (96,9 €) erreichen 100 %. Der Konflikt entsteht erst durch Überlappung.",
     "Glockenförmige Werte": "Beta(2,2)-verteilte Typen in 0 bis 100 €: erstbester Gewinn 12,9 €, zweitbestes Verfahren 11,7 € (90,9 %), bester Festpreis 10,2 € (79,0 %). Auch ohne Gleichverteilung gibt es keinen Ausweg.",

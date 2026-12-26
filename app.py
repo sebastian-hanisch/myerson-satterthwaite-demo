@@ -60,6 +60,17 @@ nur für sich. Effizient wäre der Handel genau dann, wenn $v > c$. Myerson und 
 Eigenschaften die fünf Mechanismen jeweils opfern und wie viel Gewinn der Handel dabei verliert.
 """
 )
+
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/handel-ohne-zuschuss-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Eine Verkäuferin hat einen freien Platz im Lkw, ein Käufer könnte ihn brauchen, und jeder kennt nur seine eigene Zahl. Gewünscht ist eine Handelsregel, bei der jedes lohnende Geschäft zustande kommt, Ehrlichkeit sich lohnt, niemand durch das Mitmachen einen Verlust erwarten muss und kein Geld von außen nötig ist. Wenn sich die möglichen Werte und Kosten überschneiden und weitere Annahmen gelten, gehen diese Wünsche nicht alle zugleich. Die Demo rechnet mehrere Handelsregeln durch und zeigt, welchen Wunsch jede aufgibt und wie viel Gewinn dabei verloren geht. Alle Zahlen sind erfunden.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/handel-ohne-zuschuss-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
 st.caption(
     "Zehntes und letztes Stück der Linie \"Spieltheorie & Mechanism Design\" der \"Konzepte\"-Reihe, Nachfolger von **moulin-demo** (dort: Kostenteilung mit Zahlungsbereitschaft; hier: zwei Seiten mit privaten Werten). "
     "Werte und Kosten in Euro je Slot; alle Verteilungen auf einem Typengitter diskretisiert."
@@ -260,6 +271,26 @@ st.caption(
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/handel-ohne-zuschuss-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben sind die Verteilungen von Wert und Kosten auf einem Gitter. Gesucht ist eine Handelsregel mit Zahlungen, die möglichst viel Gewinn bringt und die verlangten Eigenschaften erfüllt.
+
+| Symbol | Bedeutung |
+|---|---|
+| $v, c$ | Wert des Käufers und Kosten der Verkäuferin |
+| $k$ | Zahl der möglichen Werte bzw. Kosten (Typen) je Seite |
+| $p_i, q_j$ | Wahrscheinlichkeit des $i$-ten Werts und der $j$-ten Kosten |
+| $x_{ij}$ | Wahrscheinlichkeit, mit der bei Wert $i$ und Kosten $j$ gehandelt wird |
+| $X^B_i, X^S_j$ | Handelswahrscheinlichkeit eines Käufers bzw. einer Verkäuferin, gemittelt über die andere Seite |
+| $T^B_i, T^S_j$ | erwartete Zahlung des Käufers und erwarteter Erlös der Verkäuferin |
+| $P$ | fester Preis |
+| $b, s$ | Gebot und Forderung beim Mittelpunkt-Preis |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/handel-ohne-zuschuss-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Modell.** Wert $v \sim F_B$ auf $[\underline v, \overline v]$, Kosten $c \sim F_S$ auf $[\underline c, \overline c]$, unabhängig; diskretisiert auf $k$ Typen je Seite mit Wahrscheinlichkeiten $p_i$, $q_j$. Direkter Mechanismus:
